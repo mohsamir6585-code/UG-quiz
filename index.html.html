@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UG Academic Quiz 🎓</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f2f5fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, #0d1b4c, #1565C0);
+      color: white;
+      text-align: center;
+      padding: 24px 20px 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .ug-logo { font-size: 2.5rem; margin-bottom: 6px; }
+    header h1 { font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 700; }
+    header p { font-size: 0.85rem; color: #bbdefb; margin-top: 4px; }
+
+    .banner {
+      width: 100%;
+      background: #FFD700;
+      color: #0d1b4c;
+      text-align: center;
+      padding: 8px 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .scorebar {
+      width: 100%;
+      background: #0a1440;
+      color: white;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+    }
+    .scorebar span { font-weight: 700; color: #FFD700; }
+
+    main { width: 100%; max-width: 640px; padding: 24px 16px; flex: 1; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .name-box {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      margin-top: 10px;
+      border-top: 4px solid #FFD700;
+    }
+
+    .name-box .icon { font-size: 4.5rem; margin-bottom: 16px; }
+    .name-box h2 { color: #0d1b4c; font-size: 1.25rem; margin-bottom: 6px; font-weight: 700; line-height: 1.4; }
+    .name-box .sub-heading { color: #1565C0; font-size: 0.95rem; margin-bottom: 24px; font-weight: 600; line-height: 1.4; }
+
+    .name-box input {
+      width: 100%;
+      padding: 14px 20px;
+      border: 2px solid #bbdefb;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border 0.2s;
+    }
+
+    .name-box input:focus { border-color: #1565C0; }
+
+    .error-msg { color: #c62828; font-size: 0.85rem; margin-bottom: 10px; }
+
+    .btn-primary {
+      width: 100%;
+      background: #0d1b4c;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover { background: #1565C0; }
+
+    .btn-gold {
+      background: #FFD700;
+      color: #0d1b4c;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #0d1b4c;
+      border: 2px solid #0d1b4c;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .home-title { text-align: center; font-size: 1.3rem; font-weight: 700; color: #0d1b4c; margin-bottom: 6px; }
+    .home-sub { text-align: center; color: #666; margin-bottom: 24px; font-size: 0.9rem; }
+
+    .subject-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .subject-card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .subject-card:hover { border-color: #1565C0; transform: translateY(-3px); }
+    .subject-card .icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .subject-card h3 { font-size: 0.9rem; color: #0d1b4c; font-weight: 700; }
+    .subject-card p { font-size: 0.72rem; color: #888; margin-top: 4px; }
+    .subject-card .badge {
+      display: inline-block;
+      background: #0d1b4c;
+      color: white;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .subject-card .badge.gold { background: #FFD700; color: #0d1b4c; }
+
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .back-btn { background: none; border: none; color: #0d1b4c; font-size: 0.9rem; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 600; }
+    .progress-text { font-size: 0.85rem; color: #777; }
+
+    .progress-bar-wrap { width: 100%; background: #e0e0e0; border-radius: 10px; height: 8px; margin-bottom: 20px; }
+    .progress-bar-fill { background: linear-gradient(90deg, #0d1b4c, #FFD700); height: 8px; border-radius: 10px; transition: width 0.4s; }
+
+    .question-box { background: white; border-radius: 16px; padding: 28px 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
+    .q-type-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; margin-bottom: 12px; }
+    .q-type-mcq { background: #e3f2fd; color: #0d1b4c; }
+    .q-type-tf { background: #fff8e1; color: #b8860b; }
+
+    .question-text { font-size: clamp(0.95rem, 3vw, 1.1rem); color: #222; font-weight: 600; line-height: 1.5; }
+
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .options.two-col { grid-template-columns: 1fr 1fr; }
+
+    .option-btn {
+      background: white;
+      border: 2px solid #bbdefb;
+      border-radius: 12px;
+      padding: 14px 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #222;
+      text-align: center;
+    }
+
+    .option-btn:hover { background: #e3f2fd; border-color: #1565C0; }
+    .option-btn.correct { background: #0d1b4c; color: white; border-color: #0d1b4c; }
+    .option-btn.wrong { background: #c62828; color: white; border-color: #c62828; }
+    .option-btn.picked { background: #FFD700; color: #0d1b4c; border-color: #FFD700; }
+    .option-btn:disabled { cursor: default; }
+
+    .feedback { text-align: center; font-size: 1rem; font-weight: 600; margin-top: 16px; min-height: 26px; color: #0d1b4c; }
+    .fun-fact { text-align: center; font-size: 0.82rem; color: #555; margin-top: 8px; font-style: italic; line-height: 1.5; }
+
+    .next-btn {
+      display: none; width: 100%; margin-top: 14px; background: #0d1b4c; color: white;
+      border: none; border-radius: 12px; padding: 14px; font-size: 1rem;
+      font-family: 'Poppins', sans-serif; font-weight: 700; cursor: pointer;
+    }
+
+    .result-box { background: white; border-radius: 20px; padding: 40px 24px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.1); border-top: 4px solid #FFD700; }
+    .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+    .result-grade { font-size: 2.5rem; font-weight: 700; margin-bottom: 6px; }
+    .result-score { font-size: 1.1rem; color: #444; margin-bottom: 6px; }
+    .result-msg { color: #666; font-size: 0.9rem; margin-bottom: 28px; line-height: 1.5; }
+    .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .lb-table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .lb-table th { background: #0d1b4c; color: white; padding: 12px 16px; text-align: left; font-size: 0.85rem; }
+    .lb-table td { padding: 12px 16px; font-size: 0.85rem; border-bottom: 1px solid #f0f0f0; color: #333; }
+    .lb-table tr:last-child td { border-bottom: none; }
+    .lb-table tr:nth-child(even) td { background: #f9fbff; }
+    .rank-1 { color: #FFD700; font-weight: 700; }
+    .rank-2 { color: #aaa; font-weight: 700; }
+    .rank-3 { color: #cd7f32; font-weight: 700; }
+
+    footer { width: 100%; background: #0d1b4c; color: #bbdefb; text-align: center; padding: 18px 20px; font-size: 0.82rem; margin-top: auto; }
+    footer strong { color: #FFD700; }
+
+    @media (max-width: 400px) {
+      .subject-cards { grid-template-columns: 1fr; }
+      .options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="ug-logo">🎓</div>
+  <h1>UG Academic Quiz Challenge</h1>
+  <p>University of Ghana — School of Continuing & Distance Education</p>
+</header>
+
+<div class="banner">📣 POWERED BY OUR COURSE REP JEFF OSEI BONSU</div>
+
+<div class="scorebar">
+  <div>⭐ Score: <span id="totalScore">0</span></div>
+  <div>🏆 Best: <span id="bestScore">0</span></div>
+</div>
+
+<main>
+
+  <!-- NAME SCREEN -->
+  <div class="screen active" id="nameScreen">
+    <div class="name-box">
+      <div class="icon">🎓</div>
+      <h2>WELCOME TO UNIVERSITY OF GHANA<br>QUIZ CHALLENGE</h2>
+      <p class="sub-heading">FOR INFS - INFORMATION STUDIES STUDENT<br>(Dip in Librarianship)</p>
+      <input id="playerNameInput" type="text" placeholder="Your full name e.g. Samir Mohammed"/>
+      <input id="playerIndexInput" type="text" placeholder="Index number e.g. 10927843"/>
+      <p class="error-msg" id="nameError"></p>
+      <button class="btn-primary" onclick="submitName()">Start Quiz 🚀</button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen" id="homeScreen">
+    <p class="home-title" id="welcomeMsg">Welcome! 👋</p>
+    <p class="home-sub">Choose a subject to begin your challenge</p>
+    <div class="subject-cards">
+
+      <div class="subject-card" onclick="startQuiz('infosc')">
+        <div class="icon">📚</div>
+        <div class="badge">INFS</div>
+        <h3>Information Science</h3>
+        <p>Library, records & info systems</p>
+      </div>
+
+      <div class="subject-card" onclick="startQuiz('pr')">
+        <div class="icon">📣</div>
+        <div class="badge">PR</div>
+        <h3>Public Relations</h3>
+        <p>Communication & media</p>
+      </div>
+
+      <div class="subject-card" onclick="startQuiz('infs057')">
+        <div class="icon">🆘</div>
+        <div class="badge">INFS 057</div>
+        <h3>Disaster Planning</h3>
+        <p>Vital records protection</p>
+      </div>
+
+      <div class="subject-card" onclick="startQuiz('infs043')">
+        <div class="icon">🔎</div>
+        <div class="badge">INFS 043</div>
+        <h3>Reference Work</h3>
+        <p>Reference & information work</p>
+      </div>
+
+      <div class="subject-card" onclick="startQuiz('quickq')">
+        <div class="icon">💔🥰😂</div>
+        <div class="badge gold">QUICK</div>
+        <h3>Quick Question</h3>
+        <p>Just one question!</p>
+      </div>
+
+      <div class="subject-card" onclick="showLeaderboard()">
+        <div class="icon">🏆</div>
+        <div class="badge gold">LIVE</div>
+        <h3>Leaderboard</h3>
+        <p>See top scores</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="progress-text" id="progressText">Question 1 of 15</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="question-box">
+      <div id="qTypeBadge" class="q-type-badge q-type-mcq">Multiple Choice</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="fun-fact" id="funFact"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="resultScreen">
+    <div class="result-box">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div class="result-grade" id="resultGrade"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-btns">
+        <button class="btn-gold" onclick="retryQuiz()">🔄 Try Again</button>
+        <button class="btn-outline" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="screen" id="leaderboardScreen">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="progress-text">🏆 Leaderboard</div>
+    </div>
+    <table class="lb-table" id="lbTable">
+      <thead><tr><th>Rank</th><th>Name</th><th>Subject</th><th>Score</th></tr></thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <div>🎓 Created by <strong>Samir</strong> &bull; <strong>Minded Technologies</strong> &copy; 2026</div>
+  <div style="font-size:0.75rem; margin-top:4px; color:#90caf9;">University of Ghana — Scroll to bottom 😂🙏</div>
+  <div style="margin-top:10px;">
+    <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})"
+      style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+      color:white;padding:7px 18px;border-radius:50px;font-family:'Poppins',sans-serif;
+      font-size:0.78rem;cursor:pointer;font-weight:600;">
+      Scroll to Bottom 😂
+    </button>
+  </div>
+</footer>
+
+<script>
+  const quizData = {
+    infosc: [
+      { type: 'mcq', q: "What does 'Information Science' primarily study?", options: ["Computer hardware", "Collection, classification and dissemination of information", "Programming languages", "Network security"], answer: 1, fact: "💡 Information Science is distinct from IT — it focuses on how information is organized and accessed." },
+      { type: 'tf', q: "True or False: A Library catalogue is used to locate items in a library.", options: ["True", "False"], answer: 0, fact: "💡 A library catalogue is a register of all bibliographic items in a library collection." },
+      { type: 'mcq', q: "What is the Dewey Decimal Classification system used for?", options: ["Grading students", "Organizing library books by subject", "Cataloguing websites", "Sorting emails"], answer: 1, fact: "💡 The Dewey Decimal System was created by Melvil Dewey in 1876." },
+      { type: 'tf', q: "True or False: Records Management is only concerned with digital records.", options: ["True", "False"], answer: 1, fact: "💡 Records Management covers both physical and digital records throughout their lifecycle." },
+      { type: 'mcq', q: "Which of these is a PRIMARY source of information?", options: ["Textbook", "Encyclopedia", "Original research article", "Wikipedia"], answer: 2, fact: "💡 Primary sources are original, firsthand accounts or data." },
+      { type: 'mcq', q: "What does 'metadata' mean in Information Science?", options: ["A type of database", "Data that describes other data", "A search engine", "A filing system"], answer: 1, fact: "💡 Metadata is data about data — e.g. the author, date, and title of a document." },
+      { type: 'tf', q: "True or False: Information retrieval is the process of obtaining relevant information from a collection.", options: ["True", "False"], answer: 0, fact: "💡 Information retrieval is a core concept used by search engines and library systems." },
+      { type: 'mcq', q: "Which of these is an example of a SECONDARY source?", options: ["Interview transcript", "Original survey data", "Textbook summarizing research", "Personal diary"], answer: 2, fact: "💡 Secondary sources interpret or summarize primary sources." },
+      { type: 'mcq', q: "What is 'information literacy'?", options: ["Being able to read fast", "Ability to recognize when information is needed and how to find it", "Knowing how to code", "Speed typing"], answer: 1, fact: "💡 Information literacy is a key skill for university students." },
+      { type: 'tf', q: "True or False: The Internet is always a reliable source of academic information.", options: ["True", "False"], answer: 1, fact: "💡 Always evaluate sources using authority, accuracy and currency." },
+      { type: 'mcq', q: "What is a 'thesaurus' used for in Information Science?", options: ["Listing synonyms and related terms for indexing", "Printing books", "Storing passwords", "Managing budgets"], answer: 0, fact: "💡 A thesaurus provides controlled vocabulary to improve consistent indexing and retrieval." },
+      { type: 'tf', q: "True or False: An abstract summarizes the main points of a document.", options: ["True", "False"], answer: 0, fact: "💡 Abstracts help readers quickly decide if a full document is relevant to their research." },
+      { type: 'mcq', q: "What does OPAC stand for?", options: ["Online Public Access Catalogue", "Open Personal Archive Center", "Official Print and Copy", "Online Publication Access Code"], answer: 0, fact: "💡 OPAC lets users search a library's holdings electronically." },
+      { type: 'mcq', q: "Which classification scheme uses combinations of letters and numbers (e.g. QA76)?", options: ["Dewey Decimal Classification", "Library of Congress Classification", "Universal Decimal Classification", "Colon Classification"], answer: 1, fact: "💡 The Library of Congress Classification is widely used in academic and research libraries." },
+      { type: 'tf', q: "True or False: Indexing helps in retrieving information quickly.", options: ["True", "False"], answer: 0, fact: "💡 Good indexing is central to efficient information retrieval systems." }
+    ],
+    pr: [
+      { type: 'mcq', q: "What is the main goal of Public Relations?", options: ["Selling products directly", "Managing communication between an organization and its publics", "Writing news articles", "Designing logos"], answer: 1, fact: "💡 PR builds and maintains a positive image between organizations and their stakeholders." },
+      { type: 'tf', q: "True or False: Advertising and Public Relations are exactly the same thing.", options: ["True", "False"], answer: 1, fact: "💡 PR earns media coverage while advertising pays for it." },
+      { type: 'mcq', q: "What is a 'press release'?", options: ["A type of advertisement", "An official statement sent to media organizations", "A social media post", "A company newsletter"], answer: 1, fact: "💡 A press release announces something newsworthy to journalists." },
+      { type: 'mcq', q: "Which model of PR focuses on two-way communication with the public?", options: ["Press agentry model", "Public information model", "Two-way symmetric model", "One-way asymmetric model"], answer: 2, fact: "💡 The two-way symmetric model by Grunig is considered the most ethical PR practice." },
+      { type: 'tf', q: "True or False: Crisis communication is a key part of Public Relations.", options: ["True", "False"], answer: 0, fact: "💡 Crisis communication helps organizations respond effectively to negative events." },
+      { type: 'mcq', q: "What does 'stakeholder' mean in PR?", options: ["A shareholder only", "Anyone with an interest or concern in an organization", "Only customers", "Only employees"], answer: 1, fact: "💡 Stakeholders include employees, customers, media, government, and the community." },
+      { type: 'mcq', q: "Which of these is an INTERNAL public in PR?", options: ["Customers", "Media", "Employees", "Government"], answer: 2, fact: "💡 Internal publics are people within the organization." },
+      { type: 'tf', q: "True or False: Social media has no role in modern Public Relations.", options: ["True", "False"], answer: 1, fact: "💡 Social media is now a core tool in PR for real-time communication." },
+      { type: 'mcq', q: "What is 'spin' in Public Relations?", options: ["A type of logo design", "Presenting information in a way that favours the organization", "Writing a press release", "Sending emails"], answer: 1, fact: "💡 'Spin' is often viewed as unethical PR practice." },
+      { type: 'mcq', q: "Who is considered the 'father of Public Relations'?", options: ["Philip Kotler", "Edward Bernays", "Marshall McLuhan", "David Ogilvy"], answer: 1, fact: "💡 Edward Bernays pioneered modern PR in the early 20th century." },
+      { type: 'mcq', q: "What is a 'media kit' in PR?", options: ["A camera set", "A package of promotional material for the press", "A press ID card", "A recording studio"], answer: 1, fact: "💡 Media kits give journalists ready-made facts, photos, and background on an organization." },
+      { type: 'tf', q: "True or False: PR is only used by large corporations.", options: ["True", "False"], answer: 1, fact: "💡 Small businesses, NGOs, governments, and individuals all use PR." },
+      { type: 'mcq', q: "What is a 'spokesperson'?", options: ["A person who designs adverts", "An official representative who speaks on behalf of an organization", "A journalist", "A social media influencer"], answer: 1, fact: "💡 Spokespersons are trained to represent an organization's message consistently." },
+      { type: 'mcq', q: "What best defines 'reputation management'?", options: ["Deleting negative comments", "Actively shaping public perception of an organization over time", "Advertising a new product", "Hiring new staff"], answer: 1, fact: "💡 Reputation management is an ongoing PR function, not a one-time fix." },
+      { type: 'tf', q: "True or False: Community relations is part of the PR function.", options: ["True", "False"], answer: 0, fact: "💡 Community relations builds goodwill between an organization and the local community." }
+    ],
+    infs057: [
+      { type: 'mcq', q: "What is the main purpose of a Disaster Preparedness Plan for records?", options: ["To decorate the archive", "To minimize damage and enable recovery of records after a disaster", "To increase storage costs", "To replace all paper with digital copies"], answer: 1, fact: "💡 A disaster plan reduces response time and protects vital records when disaster strikes." },
+      { type: 'tf', q: "True or False: 'Vital records' are records essential to the survival and functioning of an organization.", options: ["True", "False"], answer: 0, fact: "💡 Vital records include legal documents, financial records, and records needed to resume operations." },
+      { type: 'mcq', q: "Which of these is a common cause of disaster to records?", options: ["Fire", "Flooding", "Mold and pests", "All of the above"], answer: 3, fact: "💡 Disasters affecting records include fire, water damage, mold, pests, and even theft." },
+      { type: 'mcq', q: "What is the first step after a water disaster affects records?", options: ["Throw away all wet records", "Assess the damage and prioritize salvage", "Wait a week before doing anything", "Call the media"], answer: 1, fact: "💡 Quick damage assessment helps prioritize which records to save first." },
+      { type: 'tf', q: "True or False: Wet paper records should be frozen if they cannot be dried immediately.", options: ["True", "False"], answer: 0, fact: "💡 Freezing wet records stops mold growth and buys time until proper drying can occur." },
+      { type: 'mcq', q: "What does 'salvage priority' mean in disaster recovery?", options: ["Saving the newest records first", "Identifying which records to rescue first based on importance", "Salvaging furniture before records", "Ignoring damaged records"], answer: 1, fact: "💡 Vital and irreplaceable records should be identified in advance for salvage priority." },
+      { type: 'mcq', q: "Which of these is part of a good disaster plan?", options: ["Emergency contact list", "Off-site backup storage", "Staff response training", "All of the above"], answer: 3, fact: "💡 A comprehensive plan includes contacts, backups, training and clear response procedures." },
+      { type: 'tf', q: "True or False: Off-site storage of duplicate vital records is a recommended disaster protection strategy.", options: ["True", "False"], answer: 0, fact: "💡 Keeping copies off-site protects against total loss if the main site is destroyed." },
+      { type: 'mcq', q: "What is 'business continuity planning'?", options: ["A marketing plan", "Planning to ensure an organization can continue operating during and after a disaster", "A staff recruitment plan", "A budget report"], answer: 1, fact: "💡 Business continuity planning ensures critical functions continue despite disruption." },
+      { type: 'mcq', q: "Mold growth on wet records is a concern because it can begin within how many hours?", options: ["6 hours", "24-48 hours", "1 week", "1 month"], answer: 1, fact: "💡 Mold can start growing on wet materials within 24-48 hours in humid conditions." },
+      { type: 'tf', q: "True or False: A disaster plan should be tested and reviewed regularly.", options: ["True", "False"], answer: 0, fact: "💡 Regular drills and reviews ensure the plan stays effective and staff stay prepared." },
+      { type: 'mcq', q: "What should a 'disaster supply kit' for records include?", options: ["Plastic sheeting, gloves, torchlight, contact list", "Office stationery only", "Marketing brochures", "Staff uniforms"], answer: 0, fact: "💡 A disaster kit should have protective and practical items ready for immediate response." },
+      { type: 'mcq', q: "Insurance for vital records mainly helps with what?", options: ["Preventing disasters", "Covering financial cost of recovery and replacement", "Improving staff morale", "Marketing the archive"], answer: 1, fact: "💡 Insurance cannot prevent disasters but helps cover recovery costs afterward." },
+      { type: 'tf', q: "True or False: Fire-resistant cabinets guarantee records will survive any fire.", options: ["True", "False"], answer: 1, fact: "💡 Fire-resistant cabinets reduce damage but are rated for limited time and temperature only." },
+      { type: 'mcq', q: "Who should typically be involved in creating a disaster plan for records?", options: ["Only the IT department", "Records staff, management, and facilities/security personnel", "Only external consultants", "No one — it is automatic"], answer: 1, fact: "💡 Effective disaster plans require cross-department collaboration." }
+    ],
+    infs043: [
+      { type: 'mcq', q: "What is the main purpose of Reference and Information Work?", options: ["Shelving books only", "Assisting users to find and use information effectively", "Cataloguing new arrivals", "Managing the library budget"], answer: 1, fact: "💡 Reference work connects users directly with the information they need." },
+      { type: 'tf', q: "True or False: The 'reference interview' is a conversation to clarify what information a user actually needs.", options: ["True", "False"], answer: 0, fact: "💡 A good reference interview prevents wasted time by identifying the real information need." },
+      { type: 'mcq', q: "Which of these is a 'ready reference' question?", options: ["What is the capital of Ghana?", "Write me a full research paper on climate change", "Summarize this 300-page report", "Design a research methodology"], answer: 0, fact: "💡 Ready reference questions have quick, factual answers found in reference sources." },
+      { type: 'mcq', q: "Which of these is a typical reference source?", options: ["Dictionary", "Encyclopedia", "Almanac", "All of the above"], answer: 3, fact: "💡 Reference sources include dictionaries, encyclopedias, almanacs, directories, and atlases." },
+      { type: 'tf', q: "True or False: An almanac contains statistical and factual information, often updated yearly.", options: ["True", "False"], answer: 0, fact: "💡 Almanacs are packed with facts, statistics and data, published annually." },
+      { type: 'mcq', q: "What is 'virtual reference service'?", options: ["Reference service given only in person", "Reference assistance provided through chat, email or online platforms", "A reference book on virtual reality", "Cataloguing e-books"], answer: 1, fact: "💡 Virtual reference lets users get help remotely via chat, email, or video call." },
+      { type: 'mcq', q: "What does 'readers' advisory service' help users with?", options: ["Fixing computers", "Suggesting books based on reading interests", "Paying library fines", "Printing documents"], answer: 1, fact: "💡 Readers' advisory helps match readers with books they'll enjoy, especially fiction." },
+      { type: 'tf', q: "True or False: Bibliographic instruction teaches users how to search and use library resources effectively.", options: ["True", "False"], answer: 0, fact: "💡 Bibliographic instruction builds users' information literacy skills." },
+      { type: 'mcq', q: "Which of these best describes a 'research reference' question?", options: ["A quick factual question", "A complex question requiring in-depth research and multiple sources", "A question about opening hours", "A question about fines"], answer: 1, fact: "💡 Research reference questions often take longer and need deeper investigation." },
+      { type: 'mcq', q: "What is the purpose of citation styles like APA or MLA?", options: ["To make essays longer", "To give proper credit to sources and avoid plagiarism", "To decorate a document", "To confuse students"], answer: 1, fact: "💡 Citation styles standardize how sources are credited across academic work." },
+      { type: 'tf', q: "True or False: A directory is a reference source listing names, addresses or organizations.", options: ["True", "False"], answer: 0, fact: "💡 Directories help users quickly locate contact details for people or organizations." },
+      { type: 'mcq', q: "What is 'information literacy instruction' primarily meant to develop?", options: ["Typing speed", "Skills to find, evaluate and use information effectively", "Memorization skills", "Handwriting"], answer: 1, fact: "💡 Information literacy is essential for academic success and lifelong learning." },
+      { type: 'mcq', q: "Which of these is an example of an 'indirect' reference source?", options: ["Encyclopedia entry answering the question directly", "A bibliography pointing to other sources", "A dictionary definition", "An almanac fact"], answer: 1, fact: "💡 Indirect sources like bibliographies and indexes point users toward other materials." },
+      { type: 'tf', q: "True or False: Reference librarians should always give a personal opinion instead of factual information.", options: ["True", "False"], answer: 1, fact: "💡 Reference service should be objective, guiding users to accurate factual sources." },
+      { type: 'mcq', q: "What is the value of 'follow-up' in a reference interaction?", options: ["It is unnecessary", "Confirms the user found what they needed and offers further help", "Only for billing purposes", "Used to end the conversation quickly"], answer: 1, fact: "💡 Follow-up ensures the user's information need was actually satisfied." }
+    ],
+    quickq: [
+      { type: 'mcq', q: "IS THIS SITE GOOD? 💔🥰😂", options: ["🥰 Yes, I love it!", "😂 It's okay I guess", "💔 Not really", "🤔 Ask me later"], answer: -1, fact: "💡 Thanks for your honest feedback! Samir sees every response 👀" }
+    ]
+  };
+
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbyJLG38NSN2DQOnzpk47JGY6w3P2URfeCP_NTvi8X0fAXvgzrdoOeGZ90T3OdhSLTyp/exec";
+  let currentQuiz = [], currentQuestion = 0, score = 0, totalScore = 0, bestScore = 0, currentCategory = '', playerName = '', playerIndex = '', quickResponse = '';
+  let leaderboard = JSON.parse(localStorage.getItem('ug_leaderboard') || '[]');
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goHome() { showScreen('homeScreen'); }
+
+  function submitName() {
+    var name = document.getElementById('playerNameInput').value.trim();
+    var index = document.getElementById('playerIndexInput').value.trim();
+    if (!name || !index) {
+      document.getElementById('nameError').textContent = 'Please enter both your name and index number! 😄';
+      return;
+    }
+    playerName = name;
+    playerIndex = index;
+    document.getElementById('welcomeMsg').textContent = 'Welcome, ' + playerName + '! 👋';
+    showScreen('homeScreen');
+  }
+
+  function startQuiz(category) {
+    currentCategory = category;
+    currentQuiz = quizData[category];
+    currentQuestion = 0; score = 0;
+    showScreen('quizScreen');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    var q = currentQuiz[currentQuestion];
+    var percent = (currentQuestion / currentQuiz.length) * 100;
+    document.getElementById('progressText').textContent = 'Question ' + (currentQuestion + 1) + ' of ' + currentQuiz.length;
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('funFact').textContent = '';
+    document.getElementById('nextBtn').style.display = 'none';
+
+    var badge = document.getElementById('qTypeBadge');
+    if (currentCategory === 'quickq') {
+      badge.textContent = 'Just for fun 😂';
+      badge.className = 'q-type-badge q-type-tf';
+    } else if (q.type === 'tf') {
+      badge.textContent = 'True or False';
+      badge.className = 'q-type-badge q-type-tf';
+    } else {
+      badge.textContent = 'Multiple Choice';
+      badge.className = 'q-type-badge q-type-mcq';
+    }
+
+    var container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    container.className = (q.type === 'tf') ? 'options two-col' : 'options';
+
+    q.options.forEach(function(opt, i) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = function() { selectAnswer(i, btn, opt); };
+      container.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(index, btn, optText) {
+    var q = currentQuiz[currentQuestion];
+    document.querySelectorAll('.option-btn').forEach(function(b) { b.disabled = true; });
+
+    if (currentCategory === 'quickq') {
+      btn.classList.add('picked');
+      quickResponse = optText;
+      document.getElementById('feedback').textContent = 'Thanks for sharing! 🙏';
+      document.getElementById('funFact').textContent = q.fact;
+      document.getElementById('nextBtn').style.display = 'block';
+      document.getElementById('nextBtn').textContent = 'Submit ✅';
+      return;
+    }
+
+    if (index === q.answer) {
+      btn.classList.add('correct');
+      score++;
+      totalScore += 10;
+      document.getElementById('totalScore').textContent = totalScore;
+      document.getElementById('feedback').textContent = '✅ Correct! Well done! 🎉';
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('.option-btn')[q.answer].classList.add('correct');
+      document.getElementById('feedback').textContent = '❌ Wrong! Check the correct answer above.';
+    }
+    document.getElementById('funFact').textContent = q.fact;
+    document.getElementById('nextBtn').style.display = 'block';
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < currentQuiz.length) {
+      loadQuestion();
+    } else {
+      if (currentCategory === 'quickq') {
+        showQuickResult();
+      } else {
+        showResult();
+      }
+    }
+  }
+
+  function getGrade(score) {
+    if (score === 15) return { grade: 'A', emoji: '🏆', msg: 'Outstanding! You are top of the class! 🌟' };
+    if (score === 14) return { grade: 'B+', emoji: '😊', msg: 'Excellent work! So close to an A!' };
+    if (score >= 12) return { grade: 'B', emoji: '🙂', msg: 'Very good! Keep pushing higher! 💪' };
+    if (score >= 9) return { grade: 'C+', emoji: '📖', msg: 'Good pass! Review your notes a bit more.' };
+    if (score >= 6) return { grade: 'C', emoji: '📚', msg: 'Fair pass — put in more revision time.' };
+    if (score >= 4) return { grade: 'D', emoji: '😅', msg: 'Borderline — go over your notes again! 📚' };
+    return { grade: 'F', emoji: '😂', msg: 'Go back to your notes bruh! 😂📖 You can do better!' };
+  }
+
+  function showResult() {
+    var result = getGrade(score);
+    if (score > bestScore) { bestScore = score; document.getElementById('bestScore').textContent = bestScore; }
+
+    document.getElementById('resultEmoji').textContent = result.emoji;
+    document.getElementById('resultGrade').textContent = 'Grade: ' + result.grade;
+    document.getElementById('resultGrade').style.color = (score >= 6) ? '#0d1b4c' : '#c62828';
+    document.getElementById('resultScore').textContent = playerName + ' — ' + score + ' / ' + currentQuiz.length;
+    document.getElementById('resultMsg').textContent = result.msg;
+
+    leaderboard.push({ name: playerName, index: playerIndex, score: score, total: currentQuiz.length, subject: currentCategory.toUpperCase(), grade: result.grade });
+    leaderboard.sort(function(a, b) { return b.score - a.score; });
+    leaderboard = leaderboard.slice(0, 20);
+    localStorage.setItem('ug_leaderboard', JSON.stringify(leaderboard));
+
+    sendToSheet(playerName, playerIndex, score + '/' + currentQuiz.length, currentCategory, result.grade, '');
+    showScreen('resultScreen');
+  }
+
+  function showQuickResult() {
+    document.getElementById('resultEmoji').textContent = '🙏';
+    document.getElementById('resultGrade').textContent = '';
+    document.getElementById('resultGrade').style.color = '#0d1b4c';
+    document.getElementById('resultScore').textContent = 'Thanks ' + playerName + '!';
+    document.getElementById('resultMsg').textContent = 'Your response has been recorded: "' + quickResponse + '" 😂🙏';
+    sendToSheet(playerName, playerIndex, '', 'QUICK QUESTION', '', quickResponse);
+    showScreen('resultScreen');
+  }
+
+  function retryQuiz() { startQuiz(currentCategory); }
+
+  function showLeaderboard() {
+    var tbody = document.getElementById('lbBody');
+    tbody.innerHTML = '';
+    if (leaderboard.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#999; padding:20px;">No scores yet! Be the first! 🎯</td></tr>';
+    } else {
+      leaderboard.forEach(function(entry, i) {
+        var rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+        var rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+        tbody.innerHTML += '<tr><td class="' + rankClass + '">' + rankIcon + '</td><td>' + entry.name + '</td><td>' + entry.subject + '</td><td><strong>' + entry.score + '/' + entry.total + '</strong> (' + entry.grade + ')</td></tr>';
+      });
+    }
+    showScreen('leaderboardScreen');
+  }
+
+  function sendToSheet(name, index, score, category, grade, response) {
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, index: index, score: score, category: category.toUpperCase(), grade: grade, response: response })
+    });
+  }
+</script>
+
+</body>
+</html>
